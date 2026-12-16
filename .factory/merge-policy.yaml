@@ -1,0 +1,4 @@
+auto_merge:
+  enabled: true
+  max_files_changed: 10
+  max_lines_changed: 300
