@@ -1,5 +1,7 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import Response
+import html
+
+from fastapi import FastAPI, HTTPException, Form
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
 from todo_app import store
@@ -8,10 +10,40 @@ from todo_app import store
 app = FastAPI(title="Todo")
 
 
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _todo_row(todo: dict) -> str:
+    """Render a single todo row as an HTML fragment."""
+    title = html.escape(todo["title"])
+    style = "style='text-decoration: line-through;'" if todo["done"] else ""
+    toggle_label = "Undo" if todo["done"] else "Done"
+    return (
+        f'<div class="todo-row">'
+        f'  <span {style}>{title}</span>'
+        f'  <form action="/todos/{todo["id"]}/toggle" method="post">'
+        f'    <button type="submit">{toggle_label}</button>'
+        f'  </form>'
+        f'  <form action="/todos/{todo["id"]}/delete" method="post">'
+        f'    <button type="submit">Delete</button>'
+        f'  </form>'
+        f'</div>'
+    )
+
+
+# ---------------------------------------------------------------------------
+# Health
+# ---------------------------------------------------------------------------
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
 
+
+# ---------------------------------------------------------------------------
+# JSON API  (unchanged)
+# ---------------------------------------------------------------------------
 
 class TodoCreate(BaseModel):
     title: str
@@ -48,3 +80,61 @@ async def delete_todo(todo_id: int):
         store.delete_todo(todo_id)
     except ValueError:
         raise HTTPException(status_code=404, detail="Todo not found")
+
+
+# ---------------------------------------------------------------------------
+# Web page
+# ---------------------------------------------------------------------------
+
+@app.get("/")
+async def index():
+    todos = store.list_todos()
+    rows = "\n".join(_todo_row(t) for t in todos)
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Todo</title>
+<style>
+  body {{ font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }}
+  .todo-row {{ display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }}
+</style>
+</head>
+<body>
+<h1>Todo</h1>
+<form action="/todos" method="post">
+  <input type="text" name="title" placeholder="What needs to be done?">
+  <button type="submit">Add</button>
+</form>
+{rows}
+</body>
+</html>"""
+    return HTMLResponse(page)
+
+
+@app.post("/todos")
+async def create_todo_form(title: str = Form(default="")):
+    title = title.strip()
+    if not title:
+        return RedirectResponse("/", status_code=303)
+    store.create_todo(title)
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/todos/{todo_id}/toggle")
+async def toggle_todo(todo_id: int):
+    todos = store.list_todos()
+    todo = next((t for t in todos if t["id"] == todo_id), None)
+    if todo is None:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    store.update_todo(todo_id, not todo["done"])
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/todos/{todo_id}/delete")
+async def delete_todo_form(todo_id: int):
+    try:
+        store.delete_todo(todo_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return RedirectResponse("/", status_code=303)
