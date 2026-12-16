@@ -39,6 +39,22 @@ def list_todos():
         conn.close()
 
 
+def list_open_todos():
+    """Return only unfinished todos, oldest first."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE done = 0 ORDER BY created_at ASC"
+        )
+        rows = cursor.fetchall()
+        return [
+            {"id": row[0], "title": row[1], "done": bool(row[2]), "created_at": row[3]}
+            for row in rows
+        ]
+    finally:
+        conn.close()
+
+
 def create_todo(title: str) -> dict:
     """Insert a new todo and return it."""
     now = datetime.now(timezone.utc).isoformat()
