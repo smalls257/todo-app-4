@@ -1,0 +1,94 @@
+"""SQLite storage for todos."""
+
+import os
+import sqlite3
+from datetime import datetime, timezone
+
+
+def _get_db_path() -> str:
+    return os.environ.get("TODO_DB", "todo.db")
+
+
+def _connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(_get_db_path())
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS todos (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            done INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.commit()
+    return conn
+
+
+def list_todos():
+    """Return all todos, oldest first."""
+    conn = _connect()
+    try:
+        cursor = conn.execute("SELECT id, title, done, created_at FROM todos ORDER BY created_at ASC")
+        rows = cursor.fetchall()
+        return [
+            {"id": row[0], "title": row[1], "done": bool(row[2]), "created_at": row[3]}
+            for row in rows
+        ]
+    finally:
+        conn.close()
+
+
+def create_todo(title: str) -> dict:
+    """Insert a new todo and return it."""
+    now = datetime.now(timezone.utc).isoformat()
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO todos (title, done, created_at) VALUES (?, 0, ?)",
+            (title, now),
+        )
+        conn.commit()
+        return {
+            "id": cursor.lastrowid,
+            "title": title,
+            "done": False,
+            "created_at": now,
+        }
+    finally:
+        conn.close()
+
+
+def update_todo(id: int, done: bool) -> dict:
+    """Update the done flag of a todo. Returns the updated todo, or raises ValueError if not found."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE id = ?",
+            (id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError(f"Todo with id {id} not found")
+        conn.execute("UPDATE todos SET done = ? WHERE id = ?", (int(done), id))
+        conn.commit()
+        return {
+            "id": row[0],
+            "title": row[1],
+            "done": bool(done),
+            "created_at": row[3],
+        }
+    finally:
+        conn.close()
+
+
+def delete_todo(id: int) -> None:
+    """Delete a todo by id. Raises ValueError if not found."""
+    conn = _connect()
+    try:
+        cursor = conn.execute("DELETE FROM todos WHERE id = ?", (id,))
+        conn.commit()
+        if cursor.rowcount == 0:
+            raise ValueError(f"Todo with id {id} not found")
+    finally:
+        conn.close()
