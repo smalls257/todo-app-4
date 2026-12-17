@@ -91,6 +91,11 @@ async def create_todo(body: TodoCreate):
     return store.create_todo(title)
 
 
+@app.get("/api/todos/completed/count")
+async def get_completed_count():
+    return {"count": store.get_completed_count()}
+
+
 @app.patch("/api/todos/{todo_id}")
 async def update_todo(todo_id: int, body: TodoUpdate):
     try:

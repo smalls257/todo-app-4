@@ -87,6 +87,17 @@ def get_count() -> int:
         conn.close()
 
 
+def get_completed_count() -> int:
+    """Return the number of completed todos."""
+    conn = _connect()
+    try:
+        cursor = conn.execute("SELECT COUNT(*) FROM todos WHERE done = 1")
+        row = cursor.fetchone()
+        return row[0] if row[0] is not None else 0
+    finally:
+        conn.close()
+
+
 def get_stats() -> dict:
     """Return total, done, and open counts."""
     conn = _connect()
