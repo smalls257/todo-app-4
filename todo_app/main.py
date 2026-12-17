@@ -63,6 +63,11 @@ async def get_open_todos():
     return store.list_open_todos()
 
 
+@app.get("/api/todos/stats")
+async def get_stats():
+    return store.get_stats()
+
+
 @app.post("/api/todos", status_code=201)
 async def create_todo(body: TodoCreate):
     title = body.title.strip()

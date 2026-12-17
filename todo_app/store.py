@@ -55,6 +55,23 @@ def list_open_todos():
         conn.close()
 
 
+def get_stats() -> dict:
+    """Return total, done, and open counts."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT COUNT(*), SUM(done), COUNT(*) - SUM(done) FROM todos"
+        )
+        row = cursor.fetchone()
+        return {
+            "total": row[0],
+            "done": row[1] if row[1] is not None else 0,
+            "open": row[2] if row[2] is not None else 0,
+        }
+    finally:
+        conn.close()
+
+
 def create_todo(title: str) -> dict:
     """Insert a new todo and return it."""
     now = datetime.now(timezone.utc).isoformat()
