@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, removeTodo, toggleTodo, type Todo } from '../src/todos';
+import { addTodo, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from '../src/todos';
 
 const sample: Todo[] = [
   { id: 'a', text: 'one', done: false },
@@ -34,5 +34,26 @@ describe('removeTodo', () => {
   });
   it('leaves the list unchanged for an unknown id', () => {
     expect(removeTodo(sample, 'zzz')).toEqual(sample);
+  });
+});
+
+describe('itemsLeftLabel', () => {
+  it('returns null for an empty list', () => {
+    expect(itemsLeftLabel([])).toBeNull();
+  });
+  it('uses singular for exactly one left', () => {
+    expect(itemsLeftLabel(sample)).toBe('1 item left');
+  });
+  it('uses plural for two left', () => {
+    const todos: Todo[] = [
+      { id: 'a', text: 'one', done: false },
+      { id: 'b', text: 'two', done: false },
+      { id: 'c', text: 'three', done: true },
+    ];
+    expect(itemsLeftLabel(todos)).toBe('2 items left');
+  });
+  it('returns "0 items left" when all are done', () => {
+    const todos: Todo[] = [{ id: 'a', text: 'one', done: true }];
+    expect(itemsLeftLabel(todos)).toBe('0 items left');
   });
 });
