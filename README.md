@@ -1,11 +1,10 @@
-# todo-app-3
-Todo app built by the software factory
+# todo-app-4
 
-## Run it
+A small static todo app (TypeScript + Vite, no framework) published on GitHub Pages:
+https://smalls257.github.io/todo-app-4/
 
-```
-pip install -r requirements.txt
-uvicorn todo_app.main:app --reload
-```
+Todos are kept in `localStorage`. Pure logic lives in `src/todos.ts` and `src/storage.ts`; DOM wiring is in `src/main.ts`.
 
-The app listens on http://127.0.0.1:8000.
+    npm ci
+    npm test
+    npm run build
