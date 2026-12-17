@@ -53,6 +53,11 @@ class TodoUpdate(BaseModel):
     done: bool
 
 
+@app.get("/api/version")
+async def get_version():
+    return {"version": "1.0.0"}
+
+
 @app.get("/api/todos")
 async def get_todos():
     return store.list_todos()
