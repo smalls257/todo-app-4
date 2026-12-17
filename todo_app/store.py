@@ -147,6 +147,30 @@ def update_todo(id: int, done: bool) -> dict:
         conn.close()
 
 
+def toggle_todo(id: int) -> dict:
+    """Flip the done flag of a todo. Returns the updated todo, or raises ValueError if not found."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE id = ?",
+            (id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError(f"Todo with id {id} not found")
+        new_done = 1 if row[2] == 0 else 0
+        conn.execute("UPDATE todos SET done = ? WHERE id = ?", (new_done, id))
+        conn.commit()
+        return {
+            "id": row[0],
+            "title": row[1],
+            "done": new_done == 1,
+            "created_at": row[3],
+        }
+    finally:
+        conn.close()
+
+
 def delete_todo(id: int) -> None:
     """Delete a todo by id. Raises ValueError if not found."""
     conn = _connect()
