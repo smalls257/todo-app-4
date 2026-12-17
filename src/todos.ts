@@ -17,3 +17,9 @@ export function toggleTodo(todos: readonly Todo[], id: string): Todo[] {
 export function removeTodo(todos: readonly Todo[], id: string): Todo[] {
   return todos.filter((todo) => todo.id !== id);
 }
+
+export function remainingLabel(todos: readonly Todo[]): string {
+  if (todos.length === 0) return '';
+  const left = todos.filter((todo) => !todo.done).length;
+  return `${left} ${left === 1 ? 'item' : 'items'} left`;
+}

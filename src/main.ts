@@ -1,10 +1,11 @@
 import './style.css';
 import { loadTodos, saveTodos } from './storage';
-import { addTodo, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, remainingLabel, removeTodo, toggleTodo, type Todo } from './todos';
 
 const form = document.querySelector<HTMLFormElement>('#todo-form')!;
 const input = document.querySelector<HTMLInputElement>('#todo-input')!;
 const list = document.querySelector<HTMLUListElement>('#todo-list')!;
+const count = document.querySelector<HTMLParagraphElement>('#todo-count')!;
 
 let todos: Todo[] = loadTodos(localStorage);
 
@@ -16,6 +17,9 @@ function update(next: Todo[]): void {
 
 function render(): void {
   list.replaceChildren(...todos.map(renderTodo));
+  const label = remainingLabel(todos);
+  count.textContent = label;
+  count.hidden = label === '';
 }
 
 function renderTodo(todo: Todo): HTMLLIElement {
