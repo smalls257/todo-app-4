@@ -168,6 +168,12 @@ async def index():
     return HTMLResponse(page)
 
 
+@app.get("/todos/stats")
+async def get_stats_web():
+    stats = store.get_stats()
+    return {"total": stats["total"], "completed": stats["done"]}
+
+
 @app.post("/todos")
 async def create_todo_form(title: str = Form(default="")):
     title = title.strip()
