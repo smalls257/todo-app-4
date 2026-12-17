@@ -1,5 +1,8 @@
 {
   "name": "todo-app-4",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
-  "onCreateCommand": "npm install -g @anthropic-ai/claude-code@2.1.351 && npm ci"
+  "onCreateCommand": "npm install -g @anthropic-ai/claude-code@2.1.351 && npm ci",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  }
 }
