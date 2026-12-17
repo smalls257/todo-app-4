@@ -45,6 +45,30 @@ class TestGetCount:
         data = response.json()
         assert data["count"] == 3
 
+    def test_count_unaffected_by_toggle(self, tmp_path):
+        """Arrange: a database with open todos.
+        Act: Toggle todos between open and completed states.
+        Assert: The total count remains unchanged.
+        """
+        db_path = tmp_path / "test.db"
+        os.environ["TODO_DB"] = str(db_path)
+
+        resp1 = client.post("/api/todos", json={"title": "Task 1"})
+        resp2 = client.post("/api/todos", json={"title": "Task 2"})
+
+        response = client.get("/api/todos/count")
+        assert response.json()["count"] == 2
+
+        client.patch(f"/api/todos/{resp1.json()['id']}", json={"done": True})
+
+        response = client.get("/api/todos/count")
+        assert response.json()["count"] == 2
+
+        client.patch(f"/api/todos/{resp2.json()['id']}", json={"done": True})
+
+        response = client.get("/api/todos/count")
+        assert response.json()["count"] == 2
+
     def test_count_reflects_deleted_todos(self, tmp_path):
         """Arrange: a database with todos that are later deleted.
         Act: Create todos, delete one, then call GET /api/todos/count.
