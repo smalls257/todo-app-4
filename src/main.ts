@@ -1,11 +1,12 @@
 import './style.css';
 import { loadTodos, saveTodos } from './storage';
-import { addTodo, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, clearCompleted, hasCompleted, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from './todos';
 
 const form = document.querySelector<HTMLFormElement>('#todo-form')!;
 const input = document.querySelector<HTMLInputElement>('#todo-input')!;
 const list = document.querySelector<HTMLUListElement>('#todo-list')!;
 const count = document.querySelector<HTMLParagraphElement>('#todo-count')!;
+const clearButton = document.querySelector<HTMLButtonElement>('#clear-completed')!;
 
 let todos: Todo[] = loadTodos(localStorage);
 
@@ -20,6 +21,7 @@ function render(): void {
   const label = itemsLeftLabel(todos);
   count.hidden = label === null;
   count.textContent = label ?? '';
+  clearButton.hidden = !hasCompleted(todos);
 }
 
 function renderTodo(todo: Todo): HTMLLIElement {
@@ -54,5 +56,7 @@ form.addEventListener('submit', (event) => {
   input.value = '';
   input.focus();
 });
+
+clearButton.addEventListener('click', () => update(clearCompleted(todos)));
 
 render();

@@ -23,3 +23,11 @@ export function itemsLeftLabel(todos: readonly Todo[]): string | null {
   const left = todos.filter((todo) => !todo.done).length;
   return `${left} ${left === 1 ? 'item' : 'items'} left`;
 }
+
+export function clearCompleted(todos: readonly Todo[]): Todo[] {
+  return todos.filter((todo) => !todo.done);
+}
+
+export function hasCompleted(todos: readonly Todo[]): boolean {
+  return todos.some((todo) => todo.done);
+}

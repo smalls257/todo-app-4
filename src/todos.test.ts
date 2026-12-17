@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, clearCompleted, hasCompleted, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from './todos';
 
 const sample: Todo[] = [
   { id: 'a', text: 'one', done: false },
@@ -52,5 +52,42 @@ describe('itemsLeftLabel', () => {
   it('returns "0 items left" when all todos are done', () => {
     const todos: Todo[] = [{ id: 'a', text: 'one', done: true }];
     expect(itemsLeftLabel(todos)).toBe('0 items left');
+  });
+});
+
+describe('clearCompleted', () => {
+  it('removes every done todo and keeps the rest in order', () => {
+    const todos: Todo[] = [
+      { id: 'a', text: 'one', done: true },
+      { id: 'b', text: 'two', done: false },
+      { id: 'c', text: 'three', done: true },
+    ];
+    expect(clearCompleted(todos)).toEqual([todos[1]]);
+  });
+  it('returns an empty list when all todos are done', () => {
+    expect(clearCompleted([{ id: 'a', text: 'one', done: true }])).toEqual([]);
+  });
+  it('leaves the list unchanged when nothing is done', () => {
+    const todos: Todo[] = [{ id: 'a', text: 'one', done: false }];
+    expect(clearCompleted(todos)).toEqual(todos);
+  });
+  it('returns an empty list for empty input', () => {
+    expect(clearCompleted([])).toEqual([]);
+  });
+  it('does not mutate its input', () => {
+    clearCompleted(sample);
+    expect(sample).toHaveLength(2);
+  });
+});
+
+describe('hasCompleted', () => {
+  it('is true when at least one todo is done', () => {
+    expect(hasCompleted(sample)).toBe(true);
+  });
+  it('is false when no todo is done', () => {
+    expect(hasCompleted([sample[0]])).toBe(false);
+  });
+  it('is false for an empty list', () => {
+    expect(hasCompleted([])).toBe(false);
   });
 });
