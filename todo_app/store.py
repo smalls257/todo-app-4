@@ -98,6 +98,18 @@ def get_completed_count() -> int:
         conn.close()
 
 
+def get_completed_ids() -> list[int]:
+    """Return the IDs of all completed todos, ordered by creation time."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id FROM todos WHERE done = 1 ORDER BY created_at ASC"
+        )
+        return [row[0] for row in cursor.fetchall()]
+    finally:
+        conn.close()
+
+
 def get_stats() -> dict:
     """Return total, done, and open counts."""
     conn = _connect()
