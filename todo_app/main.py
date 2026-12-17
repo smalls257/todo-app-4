@@ -174,6 +174,14 @@ async def get_stats_web():
     return {"total": stats["total"], "completed": stats["done"]}
 
 
+@app.get("/todos/oldest")
+async def get_oldest_todo():
+    try:
+        return store.get_oldest_open_todo()
+    except ValueError:
+        raise HTTPException(status_code=404, detail="No open todos")
+
+
 @app.post("/todos")
 async def create_todo_form(title: str = Form(default="")):
     title = title.strip()

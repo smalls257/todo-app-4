@@ -76,6 +76,26 @@ def search_todos(query: str):
         conn.close()
 
 
+def get_oldest_open_todo() -> dict:
+    """Return the oldest open (undone) todo, or raise ValueError if none."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE done = 0 ORDER BY created_at ASC, id ASC LIMIT 1"
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError("No open todos found")
+        return {
+            "id": row[0],
+            "title": row[1],
+            "done": bool(row[2]),
+            "created_at": row[3],
+        }
+    finally:
+        conn.close()
+
+
 def get_count() -> int:
     """Return the total number of todos."""
     conn = _connect()
