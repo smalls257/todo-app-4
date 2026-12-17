@@ -70,7 +70,12 @@ async def get_open_todos():
 
 @app.get("/api/todos/stats")
 async def get_stats():
-    return store.get_stats()
+    stats = store.get_stats()
+    return {
+        "total": stats["total"],
+        "completed": stats["done"],
+        "open": stats["open"],
+    }
 
 
 @app.get("/api/todos/count")

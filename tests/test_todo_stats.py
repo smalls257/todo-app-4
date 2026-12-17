@@ -16,7 +16,7 @@ class TestGetStats:
     def test_stats_returns_empty_counts_when_empty_db(self, tmp_path):
         """Arrange: an empty database.
         Act: Call GET /api/todos/stats.
-        Assert: Returns 200 with total=0, done=0, open=0.
+        Assert: Returns 200 with total=0, completed=0, open=0.
         """
         db_path = tmp_path / "test.db"
         os.environ["TODO_DB"] = str(db_path)
@@ -25,7 +25,7 @@ class TestGetStats:
 
         assert response.status_code == 200
         data = response.json()
-        assert data == {"total": 0, "done": 0, "open": 0}
+        assert data == {"total": 0, "completed": 0, "open": 0}
 
     def test_stats_returns_correct_counts_mixed(self, tmp_path):
         """Arrange: a database with a mix of open and completed todos.
@@ -45,7 +45,7 @@ class TestGetStats:
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 3
-        assert data["done"] == 1
+        assert data["completed"] == 1
         assert data["open"] == 2
 
     def test_stats_returns_all_done(self, tmp_path):
@@ -66,7 +66,7 @@ class TestGetStats:
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 2
-        assert data["done"] == 2
+        assert data["completed"] == 2
         assert data["open"] == 0
 
     def test_stats_returns_all_open(self, tmp_path):
@@ -86,7 +86,7 @@ class TestGetStats:
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 3
-        assert data["done"] == 0
+        assert data["completed"] == 0
         assert data["open"] == 3
 
     def test_stats_returns_single_todo(self, tmp_path):
@@ -104,13 +104,13 @@ class TestGetStats:
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 1
-        assert data["done"] == 0
+        assert data["completed"] == 0
         assert data["open"] == 1
 
     def test_stats_json_shape(self, tmp_path):
         """Arrange: a database with some todos.
         Act: Call GET /api/todos/stats.
-        Assert: Response JSON has exactly the keys total, done, open — all ints.
+        Assert: Response JSON has exactly the keys total, completed, open — all ints.
         """
         db_path = tmp_path / "test.db"
         os.environ["TODO_DB"] = str(db_path)
@@ -121,7 +121,7 @@ class TestGetStats:
 
         assert response.status_code == 200
         data = response.json()
-        assert set(data.keys()) == {"total", "done", "open"}
+        assert set(data.keys()) == {"total", "completed", "open"}
         assert isinstance(data["total"], int)
-        assert isinstance(data["done"], int)
+        assert isinstance(data["completed"], int)
         assert isinstance(data["open"], int)
