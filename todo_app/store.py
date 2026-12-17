@@ -55,6 +55,27 @@ def list_open_todos():
         conn.close()
 
 
+def search_todos(query: str):
+    """Return todos whose title contains the given text, case-insensitive."""
+    if not query:
+        return []
+    # Escape SQL LIKE wildcards so the search is a literal substring match
+    safe = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE title LIKE ? ESCAPE '\\' ORDER BY created_at ASC",
+            (f"%{safe}%",),
+        )
+        rows = cursor.fetchall()
+        return [
+            {"id": row[0], "title": row[1], "done": bool(row[2]), "created_at": row[3]}
+            for row in rows
+        ]
+    finally:
+        conn.close()
+
+
 def get_stats() -> dict:
     """Return total, done, and open counts."""
     conn = _connect()
