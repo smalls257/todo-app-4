@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEY, loadTodos, saveTodos } from './storage';
+import { STORAGE_KEY, loadTodos, saveTodos } from '../src/storage';
 
 function fakeStore(initial: Record<string, string> = {}) {
   const data = { ...initial };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, removeTodo, toggleTodo, type Todo } from '../src/todos';
 
 const sample: Todo[] = [
   { id: 'a', text: 'one', done: false },
