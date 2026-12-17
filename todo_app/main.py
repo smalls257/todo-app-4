@@ -68,6 +68,11 @@ async def get_stats():
     return store.get_stats()
 
 
+@app.get("/api/todos/count")
+async def get_count():
+    return {"count": store.get_count()}
+
+
 @app.get("/api/todos/search")
 async def search_todos(q: str):
     return store.search_todos(q)

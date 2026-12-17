@@ -76,6 +76,17 @@ def search_todos(query: str):
         conn.close()
 
 
+def get_count() -> int:
+    """Return the total number of todos."""
+    conn = _connect()
+    try:
+        cursor = conn.execute("SELECT COUNT(*) FROM todos")
+        row = cursor.fetchone()
+        return row[0]
+    finally:
+        conn.close()
+
+
 def get_stats() -> dict:
     """Return total, done, and open counts."""
     conn = _connect()
