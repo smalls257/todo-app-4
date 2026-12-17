@@ -209,3 +209,14 @@ def delete_todo(id: int) -> None:
             raise ValueError(f"Todo with id {id} not found")
     finally:
         conn.close()
+
+
+def delete_completed_todos() -> int:
+    """Delete all completed todos. Returns the number deleted."""
+    conn = _connect()
+    try:
+        cursor = conn.execute("DELETE FROM todos WHERE done = 1")
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()

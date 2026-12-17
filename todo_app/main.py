@@ -110,6 +110,11 @@ async def duplicate_todo_api(todo_id: int):
         raise HTTPException(status_code=404, detail="Todo not found")
 
 
+@app.delete("/api/todos/completed", status_code=200)
+async def delete_completed_todos():
+    return {"deleted": store.delete_completed_todos()}
+
+
 @app.delete("/api/todos/{todo_id}", status_code=204)
 async def delete_todo(todo_id: int):
     try:
