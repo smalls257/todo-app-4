@@ -17,3 +17,13 @@ export function toggleTodo(todos: readonly Todo[], id: string): Todo[] {
 export function removeTodo(todos: readonly Todo[], id: string): Todo[] {
   return todos.filter((todo) => todo.id !== id);
 }
+
+export function countRemaining(todos: readonly Todo[]): number {
+  return todos.filter((todo) => !todo.done).length;
+}
+
+export function itemsLeftLabel(todos: readonly Todo[]): string | null {
+  if (todos.length === 0) return null;
+  const left = countRemaining(todos);
+  return `${left} ${left === 1 ? 'item' : 'items'} left`;
+}
