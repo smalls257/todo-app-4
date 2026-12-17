@@ -102,6 +102,14 @@ async def toggle_todo_api(todo_id: int):
         raise HTTPException(status_code=404, detail="Todo not found")
 
 
+@app.post("/api/todos/{todo_id}/duplicate", status_code=201)
+async def duplicate_todo_api(todo_id: int):
+    try:
+        return store.duplicate_todo(todo_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Todo not found")
+
+
 @app.delete("/api/todos/{todo_id}", status_code=204)
 async def delete_todo(todo_id: int):
     try:

@@ -171,6 +171,34 @@ def toggle_todo(id: int) -> dict:
         conn.close()
 
 
+def duplicate_todo(id: int) -> dict:
+    """Duplicate a todo by id. Returns the newly created todo, or raises ValueError if not found."""
+    conn = _connect()
+    try:
+        cursor = conn.execute(
+            "SELECT id, title, done, created_at FROM todos WHERE id = ?",
+            (id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError(f"Todo with id {id} not found")
+        title = f"{row[1]} (copy)"
+        now = datetime.now(timezone.utc).isoformat()
+        cursor = conn.execute(
+            "INSERT INTO todos (title, done, created_at) VALUES (?, 0, ?)",
+            (title, now),
+        )
+        conn.commit()
+        return {
+            "id": cursor.lastrowid,
+            "title": title,
+            "done": False,
+            "created_at": now,
+        }
+    finally:
+        conn.close()
+
+
 def delete_todo(id: int) -> None:
     """Delete a todo by id. Raises ValueError if not found."""
     conn = _connect()
