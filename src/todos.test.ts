@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, clearCompleted, hasCompleted, itemsLeftLabel, removeAll, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, clearCompleted, countCompleted, hasCompleted, itemsLeftLabel, removeAll, removeTodo, toggleTodo, type Todo } from './todos';
 
 const sample: Todo[] = [
   { id: 'a', text: 'one', done: false },
@@ -102,5 +102,20 @@ describe('removeAll', () => {
   it('does not mutate its input', () => {
     removeAll(sample);
     expect(sample).toHaveLength(2);
+  });
+});
+
+describe('countCompleted', () => {
+  it('counts only the done todos', () => {
+    expect(countCompleted(sample)).toBe(1);
+  });
+  it('returns 0 for an empty list', () => {
+    expect(countCompleted([])).toBe(0);
+  });
+  it('returns 0 when no todo is done', () => {
+    expect(countCompleted([{ id: 'a', text: 'one', done: false }])).toBe(0);
+  });
+  it('counts every todo when all are done', () => {
+    expect(countCompleted(sample.map((t) => ({ ...t, done: true })))).toBe(2);
   });
 });

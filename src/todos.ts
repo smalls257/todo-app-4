@@ -32,6 +32,10 @@ export function removeAll(_todos: readonly Todo[]): Todo[] {
   return [];
 }
 
+export function countCompleted(todos: readonly Todo[]): number {
+  return todos.filter((todo) => todo.done).length;
+}
+
 export function hasCompleted(todos: readonly Todo[]): boolean {
   return todos.some((todo) => todo.done);
 }
