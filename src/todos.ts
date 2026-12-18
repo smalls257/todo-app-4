@@ -31,3 +31,7 @@ export function clearCompleted(todos: readonly Todo[]): Todo[] {
 export function hasCompleted(todos: readonly Todo[]): boolean {
   return todos.some((todo) => todo.done);
 }
+
+export function markAllComplete(todos: readonly Todo[]): Todo[] {
+  return todos.map((todo) => (todo.done ? todo : { ...todo, done: true }));
+}
