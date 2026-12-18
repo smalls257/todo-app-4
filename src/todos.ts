@@ -28,6 +28,10 @@ export function clearCompleted(todos: readonly Todo[]): Todo[] {
   return todos.filter((todo) => !todo.done);
 }
 
+export function removeAll(_todos: readonly Todo[]): Todo[] {
+  return [];
+}
+
 export function hasCompleted(todos: readonly Todo[]): boolean {
   return todos.some((todo) => todo.done);
 }
