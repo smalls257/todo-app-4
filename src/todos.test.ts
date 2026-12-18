@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, clearCompleted, hasCompleted, itemsLeftLabel, removeTodo, toggleTodo, type Todo } from './todos';
+import { addTodo, clearCompleted, hasCompleted, itemsLeftLabel, removeAll, removeTodo, toggleTodo, type Todo } from './todos';
 
 const sample: Todo[] = [
   { id: 'a', text: 'one', done: false },
@@ -89,5 +89,18 @@ describe('hasCompleted', () => {
   });
   it('is false for an empty list', () => {
     expect(hasCompleted([])).toBe(false);
+  });
+});
+
+describe('removeAll', () => {
+  it('returns an empty list for a populated list', () => {
+    expect(removeAll(sample)).toEqual([]);
+  });
+  it('returns an empty list when given an empty list', () => {
+    expect(removeAll([])).toEqual([]);
+  });
+  it('does not mutate its input', () => {
+    removeAll(sample);
+    expect(sample).toHaveLength(2);
   });
 });
